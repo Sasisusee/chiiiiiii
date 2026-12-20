@@ -685,15 +685,25 @@
         <div class="setting-row">
           <label for="rateRange">
             <span>読み上げスピード</span>
-            <span id="rateValue">1.05x</span>
+            <span id="rateValue">1.00x</span>
           </label>
-          <input id="rateRange" type="range" min="0.8" max="1.4" step="0.05" value="1.05">
+          <input id="rateRange" type="range" min="0.8" max="1.4" step="0.05" value="1.00">
         </div>
 
         <div class="setting-row">
-          <label for="voiceSelect">読み上げ音声</label>
+          <label for="speakModeSelect">読み上げ方式（エラー時は変更して試してね）</label>
+          <select id="speakModeSelect">
+            <option value="lang_ja_hyphen">lang="ja-JP" のみ（voice指定なし・推奨）</option>
+            <option value="bare">完全おまかせ（lang・voice・rate指定なし）</option>
+            <option value="lang_ja_under">lang="ja_JP" のみ（voice指定なし）</option>
+            <option value="voice_match">下の音声を直接指定（langを音声に一致）</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="voiceSelect">読み上げ音声（直接指定するとき）</label>
           <select id="voiceSelect">
-            <option value="">自動（日本語を優先）</option>
+            <option value="">指定なし（ブラウザ任せ）</option>
           </select>
         </div>
 
@@ -708,9 +718,12 @@
         </label>
 
         <div class="test-grid">
-          <button id="testVoiceBtn" class="btn btn-soft" type="button">🔊 声のテスト</button>
+          <button id="testVoiceBtn" class="btn btn-soft" type="button">🔊 現在の設定でテスト</button>
           <button id="testBeepBtn" class="btn btn-soft" type="button">🔔 効果音テスト</button>
+          <button id="testBareJaBtn" class="btn btn-soft" type="button">🧪 素の日本語テスト</button>
+          <button id="testBareEnBtn" class="btn btn-soft" type="button">🧪 素の英語テスト</button>
         </div>
+        <button id="testMatrixBtn" class="btn btn-outline" type="button">🩺 6パターンまとめて診断</button>
 
         <div id="diagBox" class="diag-box">診断情報を読み込み中…</div>
         <button id="copyLogBtn" class="btn btn-outline" type="button">📋 診断ログをコピー</button>
@@ -793,11 +806,15 @@
       const restartBtn = $("restartBtn");
       const rateRange = $("rateRange");
       const rateValue = $("rateValue");
+      const speakModeSelect = $("speakModeSelect");
       const voiceSelect = $("voiceSelect");
       const skipCancelCheck = $("skipCancelCheck");
       const beepCueCheck = $("beepCueCheck");
       const testVoiceBtn = $("testVoiceBtn");
       const testBeepBtn = $("testBeepBtn");
+      const testBareJaBtn = $("testBareJaBtn");
+      const testBareEnBtn = $("testBareEnBtn");
+      const testMatrixBtn = $("testMatrixBtn");
       const diagSummaryBadge = $("diagSummaryBadge");
       const diagBox = $("diagBox");
       const copyLogBtn = $("copyLogBtn");
@@ -823,9 +840,11 @@
       let itemResults = {};   // itemId -> "done" | "pending" | "skipped"
       let timeline = [];
       let lastSpeakResult = "待機中";
+      let lastSpeakDetail = "未実行";
+      let matrixSummary = "";
 
       // ---------- Persistence ----------
-      const PREF_KEY = "hoikuen_check_prefs_v1";
+      const PREF_KEY = "hoikuen_check_prefs_v2";
       function loadPrefs() {
         try {
           const raw = localStorage.getItem(PREF_KEY);
@@ -835,6 +854,7 @@
           if (typeof p.rate === "number") rateRange.value = String(p.rate);
           if (typeof p.skipCancel === "boolean") skipCancelCheck.checked = p.skipCancel;
           if (typeof p.beepCue === "boolean") beepCueCheck.checked = p.beepCue;
+          if (typeof p.speakMode === "string") speakModeSelect.value = p.speakMode;
           if (typeof p.voiceURI === "string") voiceSelect.dataset.savedVoice = p.voiceURI;
         } catch (_) {}
       }
@@ -846,6 +866,7 @@
             rate: Number(rateRange.value),
             skipCancel: skipCancelCheck.checked,
             beepCue: beepCueCheck.checked,
+            speakMode: speakModeSelect.value,
             voiceURI: voiceSelect.value
           }));
         } catch (_) {}
@@ -869,13 +890,20 @@
         renderDiag();
       }
 
-      function getSelectedVoice() {
+      function getExplicitVoice() {
         const uri = voiceSelect.value;
-        if (uri) {
-          const exact = voices.find((v) => v.voiceURI === uri);
-          if (exact) return exact;
-        }
+        if (!uri) return null;
+        return voices.find((v) => v.voiceURI === uri) || null;
+      }
+
+      function findJaVoice() {
         return voices.find((v) => (v.lang || "").toLowerCase().startsWith("ja")) || null;
+      }
+
+      function findEnVoice() {
+        return voices.find((v) => (v.lang || "").toLowerCase().startsWith("en-us"))
+          || voices.find((v) => (v.lang || "").toLowerCase().startsWith("en"))
+          || null;
       }
 
       function refreshVoices() {
@@ -886,7 +914,7 @@
         }
         voices = synth.getVoices() || [];
         const saved = voiceSelect.value || voiceSelect.dataset.savedVoice || "";
-        voiceSelect.innerHTML = '<option value="">自動（日本語を優先）</option>';
+        voiceSelect.innerHTML = '<option value="">指定なし（ブラウザ任せ）</option>';
         const sorted = [...voices].sort((a, b) => {
           const aJa = (a.lang || "").toLowerCase().startsWith("ja") ? 0 : 1;
           const bJa = (b.lang || "").toLowerCase().startsWith("ja") ? 0 : 1;
@@ -904,19 +932,24 @@
 
       function buildDiagText() {
         const jaCount = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("ja")).length;
-        const selected = getSelectedVoice();
+        const explicit = getExplicitVoice();
         const isWv = /; wv\)/i.test(navigator.userAgent);
+        const chromeMatch = navigator.userAgent.match(/Chrome\/([\d.]+)/);
+        const browserInfo = chromeMatch ? `Chrome/${chromeMatch[1]}` : "その他";
         const secure = window.isSecureContext ? "OK" : "NG(httpsが必要)";
         return [
-          `読み上げ機能: ${synth ? "あり" : "なし"}`,
+          `読み上げ機能: ${synth ? "あり" : "なし"} (${browserInfo})`,
           `音声数: 合計${voices.length}個 / 日本語${jaCount}個`,
-          `使用音声: ${selected ? `${selected.name} (${selected.lang})` : "端末デフォルト"}`,
+          `読み上げ方式: ${speakModeSelect.value}`,
+          `指定音声: ${explicit ? `${explicit.name} (${explicit.lang})` : "なし（ブラウザ任せ）"}`,
+          `直近の指定: ${lastSpeakDetail}`,
           `直近の結果: ${lastSpeakResult}`,
+          ...(matrixSummary ? [`6パターン結果:\n${matrixSummary}`] : []),
           `マイク認識: ${SpeechRec ? "あり" : "なし"} (${isListening ? "待機中" : "停止中"})`,
           `通信環境: secure=${secure} / proto=${location.protocol} / wv兆候=${isWv ? "あり" : "なし"}`,
           `設定: rate=${rateRange.value} / skipCancel=${skipCancelCheck.checked}`,
           `--- ログ ---`,
-          ...(timeline.length ? timeline.slice(0, 12) : ["（まだなし）"])
+          ...(timeline.length ? timeline.slice(0, 14) : ["（まだなし）"])
         ].join("\n");
       }
 
@@ -1022,12 +1055,13 @@
         isSpeaking = false;
       }
 
-      function speak(text, token, onDone) {
+      function speakWithOptions(text, opts, token, onDone) {
         clearTimeout(speakTimer);
         if (!synth) {
           lastSpeakResult = "非対応";
+          lastSpeakDetail = opts.label || "非対応";
           addLog("読み上げスキップ (非対応)");
-          if (token === runToken && onDone) onDone();
+          if (token === runToken && onDone) onDone("非対応");
           return;
         }
 
@@ -1048,16 +1082,18 @@
           clearTimeout(speakTimer);
           isSpeaking = false;
           lastSpeakResult = reason;
-          addLog(`読み上げ終了: ${reason}`);
-          if (token === runToken && onDone) onDone();
+          addLog(`${opts.label || "読み上げ"} → ${reason}`);
+          if (token === runToken && onDone) onDone(reason);
         };
 
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "ja-JP";
-        utter.rate = Number(rateRange.value) || 1.05;
-        utter.pitch = 1.0;
-        const v = getSelectedVoice();
-        if (v) utter.voice = v;
+        if (opts.lang) utter.lang = opts.lang;
+        if (opts.voice) utter.voice = opts.voice;
+        if (typeof opts.rate === "number" && Math.abs(opts.rate - 1.0) > 0.001) {
+          utter.rate = opts.rate;
+        }
+
+        lastSpeakDetail = `${opts.label || "custom"} / lang=${utter.lang || "未指定"} / voice=${utter.voice ? `${utter.voice.name}(${utter.voice.lang})` : "未指定"} / rate=${opts.rate || "既定"}`;
 
         utter.onstart = () => {
           lastSpeakResult = "再生中";
@@ -1066,16 +1102,41 @@
         utter.onend = () => finish("OK");
         utter.onerror = (e) => finish(`エラー(${e.error || "unknown"})`);
 
-        // Fallback timer for Android Chrome when onend does not fire
-        const estMs = Math.max(2600, Math.round((text.length * 230) / Math.max(0.7, utter.rate)) + 1800);
+        const effRate = typeof opts.rate === "number" ? opts.rate : 1.0;
+        const estMs = Math.max(2600, Math.round((text.length * 230) / Math.max(0.7, effRate)) + 1800);
         speakTimer = setTimeout(() => finish("タイムアウト進行"), estMs);
 
         try {
           synth.speak(utter);
-          addLog(`読み上げ開始: ${text}`);
+          addLog(`開始[${opts.label || "通常"}]: ${text}`);
         } catch (err) {
           finish(`例外(${err.message})`);
         }
+      }
+
+      function getCurrentSpeakOptions() {
+        const mode = speakModeSelect.value;
+        const rate = Number(rateRange.value) || 1.0;
+        if (mode === "bare") {
+          return { label: "bare", lang: "", voice: null, rate: null };
+        }
+        if (mode === "lang_ja_under") {
+          return { label: "ja_JPのみ", lang: "ja_JP", voice: null, rate };
+        }
+        if (mode === "voice_match") {
+          const v = getExplicitVoice() || findJaVoice();
+          return {
+            label: "voice一致",
+            lang: v ? v.lang : "ja-JP",
+            voice: v || null,
+            rate
+          };
+        }
+        return { label: "ja-JPのみ", lang: "ja-JP", voice: null, rate };
+      }
+
+      function speak(text, token, onDone) {
+        speakWithOptions(text, getCurrentSpeakOptions(), token, onDone);
       }
 
       // ---------- Speech Recognition & Intent Matching ----------
@@ -1498,7 +1559,12 @@
       micToggleStart.addEventListener("change", savePrefs);
       skipCancelCheck.addEventListener("change", () => { savePrefs(); renderDiag(); });
       beepCueCheck.addEventListener("change", savePrefs);
-      voiceSelect.addEventListener("change", () => { savePrefs(); renderDiag(); });
+      speakModeSelect.addEventListener("change", () => { savePrefs(); renderDiag(); });
+      voiceSelect.addEventListener("change", () => {
+        if (voiceSelect.value) speakModeSelect.value = "voice_match";
+        savePrefs();
+        renderDiag();
+      });
       rateRange.addEventListener("input", () => {
         rateValue.textContent = `${Number(rateRange.value).toFixed(2)}x`;
         savePrefs();
@@ -1508,6 +1574,69 @@
       testVoiceBtn.addEventListener("click", () => {
         const token = ++runToken;
         speak("コップ、入った？ テスト音声だよ。", token, null);
+      });
+
+      testBareJaBtn.addEventListener("click", () => {
+        const token = ++runToken;
+        speakWithOptions("コップ、入った？", { label: "素の日本語", lang: "", voice: null, rate: null }, token, null);
+      });
+
+      testBareEnBtn.addEventListener("click", () => {
+        const token = ++runToken;
+        speakWithOptions("Hello, test.", { label: "素の英語", lang: "", voice: null, rate: null }, token, null);
+      });
+
+      testMatrixBtn.addEventListener("click", () => {
+        if (!synth) {
+          matrixSummary = "SpeechSynthesis非対応";
+          renderDiag();
+          return;
+        }
+        const token = ++runToken;
+        clearTimers();
+        stopRecognition();
+        const jaV = findJaVoice();
+        const enV = findEnVoice();
+        const cases = [
+          { label: "1.素の日本語", text: "テスト", lang: "", voice: null, rate: null },
+          { label: "2.ja-JPのみ", text: "テスト", lang: "ja-JP", voice: null, rate: null },
+          { label: "3.ja_JPのみ", text: "テスト", lang: "ja_JP", voice: null, rate: null },
+          { label: "4.日本語voice+lang一致", text: "テスト", lang: jaV ? jaV.lang : "ja-JP", voice: jaV, rate: null },
+          { label: "5.素の英語", text: "Hello", lang: "", voice: null, rate: null },
+          { label: "6.英語voice+lang一致", text: "Hello", lang: enV ? enV.lang : "en-US", voice: enV, rate: null }
+        ];
+        const results = [];
+        matrixSummary = "診断中…";
+        renderDiag();
+        testMatrixBtn.disabled = true;
+
+        const runNext = (idx) => {
+          if (token !== runToken) {
+            testMatrixBtn.disabled = false;
+            return;
+          }
+          if (idx >= cases.length) {
+            matrixSummary = results.join("\n");
+            testMatrixBtn.disabled = false;
+            renderDiag();
+            return;
+          }
+          const c = cases[idx];
+          if ((idx === 3 && !jaV) || (idx === 5 && !enV)) {
+            results.push(`${c.label}: スキップ(音声なし)`);
+            matrixSummary = results.join("\n");
+            renderDiag();
+            setTimeout(() => runNext(idx + 1), 150);
+            return;
+          }
+          speakWithOptions(c.text, c, token, (reason) => {
+            results.push(`${c.label}: ${reason}`);
+            matrixSummary = results.join("\n");
+            renderDiag();
+            setTimeout(() => runNext(idx + 1), 300);
+          });
+        };
+        runNext(0);
       });
 
       testBeepBtn.addEventListener("click", () => {
