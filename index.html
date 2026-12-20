@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10b981">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ちー 保育園チェック">
+  <title>ちー 保育園チェック</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2310b981'/%3E%3Cpath d='M30 52 L44 66 L72 36' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f3f8f5;
+      --card: #ffffff;
+      --text: #16241d;
+      --muted: #5b6e64;
+      --line: #dbe6e0;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-soft: #e6f7f0;
+      --warn: #f59e0b;
+      --warn-dark: #d97706;
+      --warn-soft: #fff7e6;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 8px 24px rgba(16, 36, 29, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .day-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .day-pill.monday {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(219, 230, 224, 0.8);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .lead {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-start {
+      font-size: 20px;
+      padding: 22px 16px;
+    }
+
+    .btn-warn {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-info {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-soft {
+      background: #eef4f1;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .quick-mode {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fbf9;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-btn input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+
+    .preview-list {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .preview-group-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #065f46;
+    }
+
+    .chip.cond {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    /* Checking Screen */
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e5eee9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .step-badge.branch {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .step-badge.retry {
+      background: var(--warn-soft);
+      color: var(--warn-dark);
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 16px 8px 18px;
+    }
+
+    .item-name {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .item-qty {
+      display: inline-block;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+
+    .prompt-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 4px 0 0;
+      line-height: 1.5;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #f4f7f5;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .status-bar.speaking {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .status-bar.listening {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .status-bar.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .dot.pulse {
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.6; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .heard-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+      margin: -6px 0 12px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .answer-grid .btn {
+      padding: 26px 12px;
+      font-size: 21px;
+      line-height: 1.25;
+      border-radius: 20px;
+    }
+
+    .answer-hint {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      text-align: center;
+      padding: 12px 0 16px;
+    }
+
+    .result-emoji {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .result-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .result-list {
+      margin: 16px 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+
+    .result-item.pending {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .result-item.done {
+      background: var(--primary-soft);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .result-item.skipped {
+      background: #f8fafc;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Collapsible settings & diagnostics */
+    details.settings {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    details.settings summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.settings summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.settings[open] summary {
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .settings-body {
+      padding: 16px 18px;
+      display: grid;
+      gap: 14px;
+      font-size: 14px;
+    }
+
+    .setting-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .setting-row label {
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-row select,
+    .setting-row input[type="range"] {
+      width: 100%;
+    }
+
+    .setting-row select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .diag-box {
+      background: #f4f7f5;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      text-align: center;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">✓</div>
+        <h1>ちー 保育園チェック</h1>
+      </div>
+      <div id="dayPill" class="day-pill">今日</div>
+    </header>
+
+    <!-- START SCREEN -->
+    <section id="startView" class="card">
+      <p class="lead">
+        声で1つずつ読み上げて、返事でどんどん確認するよ。<br>
+        順番や項目は固定だから、抜け漏れや勝手なアレンジはなし。
+      </p>
+      <button id="startBtn" class="btn btn-primary btn-start" type="button">
+        チェックをスタート
+      </button>
+
+      <div class="quick-mode">
+        <label class="toggle-btn" for="micToggleStart">
+          <input id="micToggleStart" type="checkbox" checked>
+          <span>声で返事する（マイクON）</span>
+        </label>
+        <span id="micSupportBadge" style="font-size:12px; color:var(--muted);">確認中</span>
+      </div>
+
+      <div class="preview-list">
+        <div class="preview-group-title">毎日（必ず1つずつ）</div>
+        <div class="preview-chips">
+          <span class="chip">コップ</span>
+          <span class="chip">おしぼり 3枚</span>
+          <span class="chip">ループタオル 1枚</span>
+          <span class="chip">エプロン 2枚</span>
+        </div>
+        <div class="preview-group-title">条件に当てはまるときだけ</div>
+        <div class="preview-chips">
+          <span class="chip cond">帽子</span>
+          <span class="chip cond">掛け布団カバー</span>
+          <span class="chip cond">敷布団カバー</span>
+          <span class="chip cond">靴</span>
+          <span class="chip cond">園庭用の上着</span>
+          <span class="chip cond">オムツのストック</span>
+          <span class="chip cond">服のストック</span>
+          <span class="chip cond">靴下のストック</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKING SCREEN -->
+    <section id="checkView" class="card hidden">
+      <div class="progress-row">
+        <span id="progressLabel">確認中</span>
+        <span id="pendingCountLabel">まだ: 0個</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <span id="stepBadge" class="step-badge">毎日の持ち物</span>
+        <h2 id="itemName" class="item-name">コップ</h2>
+        <div id="itemQty" class="item-qty hidden"></div>
+        <p id="promptText" class="prompt-text">入った？</p>
+      </div>
+
+      <div id="statusBar" class="status-bar">
+        <span id="statusDot" class="dot hidden"></span>
+        <span id="statusText">準備中…</span>
+      </div>
+      <div id="heardText" class="heard-text"></div>
+
+      <div class="answer-grid">
+        <button id="yesBtn" class="btn btn-primary" type="button">
+          <span id="yesLabel">入った</span>
+          <span id="yesHint" class="answer-hint">声:「はい」「入った」「OK」</span>
+        </button>
+        <button id="noBtn" class="btn btn-warn" type="button">
+          <span id="noLabel">まだ</span>
+          <span id="noHint" class="answer-hint">声:「まだ」「あとで」</span>
+        </button>
+      </div>
+
+      <div class="sub-actions">
+        <button id="repeatBtn" class="btn btn-soft" type="button">もう1回聞く</button>
+        <button id="backBtn" class="btn btn-soft" type="button">1つ戻る</button>
+        <button id="stopBtn" class="btn btn-outline" type="button">最初へ</button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultView" class="card hidden">
+      <div class="result-hero">
+        <div id="resultEmoji" class="result-emoji">🎉</div>
+        <h2 id="resultTitle" class="result-title">準備バッチリ！</h2>
+        <p id="resultSub" class="result-sub">気をつけていってらっしゃい！</p>
+      </div>
+
+      <ul id="resultList" class="result-list"></ul>
+
+      <div class="result-actions">
+        <button id="retryPendingBtn" class="btn btn-warn hidden" type="button">
+          まだのものだけ再チェック
+        </button>
+        <button id="restartBtn" class="btn btn-primary" type="button">
+          最初からもう一度
+        </button>
+      </div>
+    </section>
+
+    <!-- COLLAPSED SETTINGS & DIAGNOSTICS -->
+    <details id="settingsPanel" class="settings">
+      <summary>
+        <span>⚙️ 音声設定・診断（うまく動かないとき）</span>
+        <span id="diagSummaryBadge" style="font-size:12px;">確認中</span>
+      </summary>
+      <div class="settings-body">
+        <div class="setting-row">
+          <label for="rateRange">
+            <span>読み上げスピード</span>
+            <span id="rateValue">1.05x</span>
+          </label>
+          <input id="rateRange" type="range" min="0.8" max="1.4" step="0.05" value="1.05">
+        </div>
+
+        <div class="setting-row">
+          <label for="voiceSelect">読み上げ音声</label>
+          <select id="voiceSelect">
+            <option value="">自動（日本語を優先）</option>
+          </select>
+        </div>
+
+        <label class="toggle-btn" for="skipCancelCheck">
+          <input id="skipCancelCheck" type="checkbox" checked>
+          <span>Android無音対策（読み上げ前のcancelを省く）</span>
+        </label>
+
+        <label class="toggle-btn" for="beepCueCheck">
+          <input id="beepCueCheck" type="checkbox" checked>
+          <span>マイク開始時に小さな合図音（ピッ）を鳴らす</span>
+        </label>
+
+        <div class="test-grid">
+          <button id="testVoiceBtn" class="btn btn-soft" type="button">🔊 声のテスト</button>
+          <button id="testBeepBtn" class="btn btn-soft" type="button">🔔 効果音テスト</button>
+        </div>
+
+        <div id="diagBox" class="diag-box">診断情報を読み込み中…</div>
+        <button id="copyLogBtn" class="btn btn-outline" type="button">📋 診断ログをコピー</button>
+      </div>
+    </details>
+
+    <p class="note">
+      画面がついたまま確認できるようにスリープ防止に対応しているよ。<br>
+      声で反応しにくいときは、上の大きなボタンでもそのまま進められるよ。
+    </p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ---------- Fixed Checklist Flow ----------
+      const FLOW = [
+        // Step 1: Daily (always)
+        { id: "cup", type: "item", category: "毎日の持ち物", name: "コップ", qty: "", speak: "コップ、入った？", prompt: "入った？" },
+        { id: "oshibori", type: "item", category: "毎日の持ち物", name: "おしぼり", qty: "3枚", speak: "おしぼり3枚、入った？", prompt: "3枚入った？" },
+        { id: "looptowel", type: "item", category: "毎日の持ち物", name: "ループタオル", qty: "1枚", speak: "ループタオル1枚、入った？", prompt: "1枚入った？" },
+        { id: "apron", type: "item", category: "毎日の持ち物", name: "エプロン", qty: "2枚", speak: "エプロン2枚、入った？", prompt: "2枚入った？" },
+
+        // Step 2: Monday / Start of week
+        { id: "ask_week_start", type: "branch", category: "週初めの確認", name: "月曜・週初めの登園？", qty: "", speak: "今日は月曜日か、週初めの登園日？ はいか、いいえで答えてね。", prompt: "「はい」なら帽子・布団カバーを確認するよ", group: "week_start" },
+        { id: "hat", type: "item", category: "週初めの持ち物", name: "帽子", qty: "", speak: "帽子、入った？", prompt: "入った？", requires: "week_start" },
+        { id: "duvet_cover", type: "item", category: "週初めの持ち物", name: "掛け布団カバー", qty: "", speak: "掛け布団カバー、入った？", prompt: "入った？", requires: "week_start" },
+        { id: "futon_cover", type: "item", category: "週初めの持ち物", name: "敷布団カバー", qty: "", speak: "敷布団カバー、入った？", prompt: "入った？", requires: "week_start" },
+
+        // Step 3: Brought home items
+        { id: "ask_shoes", type: "branch", category: "持ち帰りの確認", name: "靴は持って帰ってきてる？", qty: "", speak: "靴は持って帰ってきてる？", prompt: "持って帰ってきていたら確認するよ", group: "shoes_home" },
+        { id: "shoes", type: "item", category: "持ち帰りの持ち物", name: "靴", qty: "", speak: "靴、入った？", prompt: "入った？", requires: "shoes_home" },
+        { id: "ask_jacket", type: "branch", category: "持ち帰りの確認", name: "園庭用の上着は持って帰ってきてる？", qty: "", speak: "園庭用の上着は持って帰ってきてる？", prompt: "持って帰ってきていたら確認するよ", group: "jacket_home" },
+        { id: "jacket", type: "item", category: "持ち帰りの持ち物", name: "園庭用の上着", qty: "", speak: "園庭用の上着、入った？", prompt: "入った？", requires: "jacket_home" },
+
+        // Step 4: School stock replenishment
+        { id: "ask_diaper", type: "branch", category: "園のストック補充", name: "オムツの補充、必要？", qty: "", speak: "園のオムツのストック、補充は必要？", prompt: "なくなっていたら「はい」、足りていれば「いいえ」", group: "stock_diaper" },
+        { id: "diaper", type: "item", category: "園のストック補充", name: "オムツのストック", qty: "", speak: "オムツのストック、入れた？", prompt: "入れた？", requires: "stock_diaper" },
+        { id: "ask_clothes", type: "branch", category: "園のストック補充", name: "服の補充、必要？", qty: "", speak: "園の服のストック、補充は必要？", prompt: "なくなっていたら「はい」、足りていれば「いいえ」", group: "stock_clothes" },
+        { id: "clothes", type: "item", category: "園のストック補充", name: "服のストック", qty: "", speak: "服のストック、入れた？", prompt: "入れた？", requires: "stock_clothes" },
+        { id: "ask_socks", type: "branch", category: "園のストック補充", name: "靴下の補充、必要？", qty: "", speak: "園の靴下のストック、補充は必要？", prompt: "なくなっていたら「はい」、足りていれば「いいえ」", group: "stock_socks" },
+        { id: "socks", type: "item", category: "園のストック補充", name: "靴下のストック", qty: "", speak: "靴下のストック、入れた？", prompt: "入れた？", requires: "stock_socks" }
+      ];
+
+      // ---------- DOM Elements ----------
+      const $ = (id) => document.getElementById(id);
+      const dayPill = $("dayPill");
+      const startView = $("startView");
+      const checkView = $("checkView");
+      const resultView = $("resultView");
+      const startBtn = $("startBtn");
+      const micToggleStart = $("micToggleStart");
+      const micSupportBadge = $("micSupportBadge");
+      const progressLabel = $("progressLabel");
+      const pendingCountLabel = $("pendingCountLabel");
+      const progressFill = $("progressFill");
+      const stepBadge = $("stepBadge");
+      const itemName = $("itemName");
+      const itemQty = $("itemQty");
+      const promptText = $("promptText");
+      const statusBar = $("statusBar");
+      const statusDot = $("statusDot");
+      const statusText = $("statusText");
+      const heardText = $("heardText");
+      const yesBtn = $("yesBtn");
+      const noBtn = $("noBtn");
+      const yesLabel = $("yesLabel");
+      const noLabel = $("noLabel");
+      const yesHint = $("yesHint");
+      const noHint = $("noHint");
+      const repeatBtn = $("repeatBtn");
+      const backBtn = $("backBtn");
+      const stopBtn = $("stopBtn");
+      const resultEmoji = $("resultEmoji");
+      const resultTitle = $("resultTitle");
+      const resultSub = $("resultSub");
+      const resultList = $("resultList");
+      const retryPendingBtn = $("retryPendingBtn");
+      const restartBtn = $("restartBtn");
+      const rateRange = $("rateRange");
+      const rateValue = $("rateValue");
+      const voiceSelect = $("voiceSelect");
+      const skipCancelCheck = $("skipCancelCheck");
+      const beepCueCheck = $("beepCueCheck");
+      const testVoiceBtn = $("testVoiceBtn");
+      const testBeepBtn = $("testBeepBtn");
+      const diagSummaryBadge = $("diagSummaryBadge");
+      const diagBox = $("diagBox");
+      const copyLogBtn = $("copyLogBtn");
+
+      // ---------- State ----------
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      let voices = [];
+      let audioCtx = null;
+      let wakeLock = null;
+      let recognition = null;
+      let isListening = false;
+      let isSpeaking = false;
+      let runToken = 0;
+      let speakTimer = null;
+      let listenTimer = null;
+      let retryListenCount = 0;
+      let activeFlow = [];
+      let cursor = 0;
+      let isRetryMode = false;
+      let historyStack = [];
+      let branchAnswers = {}; // group -> true/false
+      let itemResults = {};   // itemId -> "done" | "pending" | "skipped"
+      let timeline = [];
+      let lastSpeakResult = "待機中";
+
+      // ---------- Persistence ----------
+      const PREF_KEY = "hoikuen_check_prefs_v1";
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREF_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.mic === "boolean") micToggleStart.checked = p.mic;
+          if (typeof p.rate === "number") rateRange.value = String(p.rate);
+          if (typeof p.skipCancel === "boolean") skipCancelCheck.checked = p.skipCancel;
+          if (typeof p.beepCue === "boolean") beepCueCheck.checked = p.beepCue;
+          if (typeof p.voiceURI === "string") voiceSelect.dataset.savedVoice = p.voiceURI;
+        } catch (_) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify({
+            mic: micToggleStart.checked,
+            rate: Number(rateRange.value),
+            skipCancel: skipCancelCheck.checked,
+            beepCue: beepCueCheck.checked,
+            voiceURI: voiceSelect.value
+          }));
+        } catch (_) {}
+      }
+
+      // ---------- Day Badge ----------
+      function updateDayBadge() {
+        const now = new Date();
+        const days = ["日", "月", "火", "水", "木", "金", "土"];
+        const d = now.getDay();
+        const label = `${now.getMonth() + 1}/${now.getDate()}(${days[d]})`;
+        dayPill.textContent = d === 1 ? `${label} 週初め` : label;
+        dayPill.classList.toggle("monday", d === 1);
+      }
+
+      // ---------- Diagnostics ----------
+      function addLog(msg) {
+        const t = new Date().toTimeString().slice(0, 8);
+        timeline.unshift(`[${t}] ${msg}`);
+        if (timeline.length > 20) timeline.pop();
+        renderDiag();
+      }
+
+      function getSelectedVoice() {
+        const uri = voiceSelect.value;
+        if (uri) {
+          const exact = voices.find((v) => v.voiceURI === uri);
+          if (exact) return exact;
+        }
+        return voices.find((v) => (v.lang || "").toLowerCase().startsWith("ja")) || null;
+      }
+
+      function refreshVoices() {
+        if (!synth) {
+          voices = [];
+          renderDiag();
+          return;
+        }
+        voices = synth.getVoices() || [];
+        const saved = voiceSelect.value || voiceSelect.dataset.savedVoice || "";
+        voiceSelect.innerHTML = '<option value="">自動（日本語を優先）</option>';
+        const sorted = [...voices].sort((a, b) => {
+          const aJa = (a.lang || "").toLowerCase().startsWith("ja") ? 0 : 1;
+          const bJa = (b.lang || "").toLowerCase().startsWith("ja") ? 0 : 1;
+          return aJa - bJa || (a.name || "").localeCompare(b.name || "");
+        });
+        for (const v of sorted) {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === saved) opt.selected = true;
+          voiceSelect.appendChild(opt);
+        }
+        renderDiag();
+      }
+
+      function buildDiagText() {
+        const jaCount = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("ja")).length;
+        const selected = getSelectedVoice();
+        const isWv = /; wv\)/i.test(navigator.userAgent);
+        const secure = window.isSecureContext ? "OK" : "NG(httpsが必要)";
+        return [
+          `読み上げ機能: ${synth ? "あり" : "なし"}`,
+          `音声数: 合計${voices.length}個 / 日本語${jaCount}個`,
+          `使用音声: ${selected ? `${selected.name} (${selected.lang})` : "端末デフォルト"}`,
+          `直近の結果: ${lastSpeakResult}`,
+          `マイク認識: ${SpeechRec ? "あり" : "なし"} (${isListening ? "待機中" : "停止中"})`,
+          `通信環境: secure=${secure} / proto=${location.protocol} / wv兆候=${isWv ? "あり" : "なし"}`,
+          `設定: rate=${rateRange.value} / skipCancel=${skipCancelCheck.checked}`,
+          `--- ログ ---`,
+          ...(timeline.length ? timeline.slice(0, 12) : ["（まだなし）"])
+        ].join("\n");
+      }
+
+      function renderDiag() {
+        if (!synth) {
+          diagSummaryBadge.textContent = "読み上げ非対応";
+          diagSummaryBadge.style.color = "var(--danger)";
+        } else {
+          diagSummaryBadge.textContent = SpeechRec ? "準備OK" : "ボタン操作推奨";
+          diagSummaryBadge.style.color = SpeechRec ? "var(--primary-dark)" : "var(--warn-dark)";
+        }
+        micSupportBadge.textContent = SpeechRec ? "対応" : "非対応（ボタン操作）";
+        if (!SpeechRec) {
+          micToggleStart.checked = false;
+          micToggleStart.disabled = true;
+        }
+        diagBox.textContent = buildDiagText();
+      }
+
+      // ---------- Audio Cue ----------
+      function playTone(freqs = [660, 880], duration = 0.08) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          let now = audioCtx.currentTime;
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + idx * (duration + 0.03));
+            gain.gain.setValueAtTime(0.001, now + idx * (duration + 0.03));
+            gain.gain.exponentialRampToValueAtTime(0.09, now + idx * (duration + 0.03) + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * (duration + 0.03) + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * (duration + 0.03));
+            osc.stop(now + idx * (duration + 0.03) + duration + 0.02);
+          });
+        } catch (err) {
+          addLog(`効果音エラー: ${err.message}`);
+        }
+      }
+
+      // ---------- Wake Lock ----------
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => { wakeLock = null; });
+        } catch (_) {}
+      }
+
+      function releaseWakeLock() {
+        if (wakeLock) {
+          wakeLock.release().catch(() => {});
+          wakeLock = null;
+        }
+      }
+
+      // ---------- Speech Synthesis ----------
+      function setStatus(mode, text) {
+        statusBar.className = "status-bar";
+        statusDot.className = "dot";
+        if (mode === "speaking") {
+          statusBar.classList.add("speaking");
+          statusDot.classList.add("pulse");
+        } else if (mode === "listening") {
+          statusBar.classList.add("listening");
+          statusDot.classList.add("pulse");
+        } else if (mode === "error") {
+          statusBar.classList.add("error");
+        } else {
+          statusDot.classList.add("hidden");
+        }
+        statusText.textContent = text;
+      }
+
+      function clearTimers() {
+        if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+        if (listenTimer) { clearTimeout(listenTimer); listenTimer = null; }
+      }
+
+      function stopRecognition() {
+        if (recognition) {
+          try {
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.onend = null;
+            recognition.abort();
+          } catch (_) {}
+          recognition = null;
+        }
+        isListening = false;
+      }
+
+      function cancelSpeech(force = false) {
+        if (!synth) return;
+        if (force || !skipCancelCheck.checked || synth.speaking || synth.pending) {
+          try { synth.cancel(); } catch (_) {}
+        }
+        isSpeaking = false;
+      }
+
+      function speak(text, token, onDone) {
+        clearTimeout(speakTimer);
+        if (!synth) {
+          lastSpeakResult = "非対応";
+          addLog("読み上げスキップ (非対応)");
+          if (token === runToken && onDone) onDone();
+          return;
+        }
+
+        isSpeaking = true;
+        setStatus("speaking", "読み上げ中…");
+
+        try {
+          if (synth.paused) synth.resume();
+          if (!skipCancelCheck.checked && (synth.speaking || synth.pending)) {
+            synth.cancel();
+          }
+        } catch (_) {}
+
+        let finished = false;
+        const finish = (reason) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(speakTimer);
+          isSpeaking = false;
+          lastSpeakResult = reason;
+          addLog(`読み上げ終了: ${reason}`);
+          if (token === runToken && onDone) onDone();
+        };
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ja-JP";
+        utter.rate = Number(rateRange.value) || 1.05;
+        utter.pitch = 1.0;
+        const v = getSelectedVoice();
+        if (v) utter.voice = v;
+
+        utter.onstart = () => {
+          lastSpeakResult = "再生中";
+          renderDiag();
+        };
+        utter.onend = () => finish("OK");
+        utter.onerror = (e) => finish(`エラー(${e.error || "unknown"})`);
+
+        // Fallback timer for Android Chrome when onend does not fire
+        const estMs = Math.max(2600, Math.round((text.length * 230) / Math.max(0.7, utter.rate)) + 1800);
+        speakTimer = setTimeout(() => finish("タイムアウト進行"), estMs);
+
+        try {
+          synth.speak(utter);
+          addLog(`読み上げ開始: ${text}`);
+        } catch (err) {
+          finish(`例外(${err.message})`);
+        }
+      }
+
+      // ---------- Speech Recognition & Intent Matching ----------
+      function normalizeJa(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/[\s　、。！？!?.,・ー〜~]/g, "");
+      }
+
+      function classifyUtterance(raw, step) {
+        const s = normalizeJa(raw);
+        if (!s) return null;
+
+        // Global control commands
+        if (/^(もういっかい|もういちど|もう1回|もう1度|ききなおし|リピート|なに|何|えっ)/.test(s) ||
+            /(もういっかい|もういちど|もう1回|ききなおし)/.test(s)) {
+          return "repeat";
+        }
+        if (/(もどる|戻る|ひとつまえ|一つ前|まえに|前に)/.test(s)) {
+          return "back";
+        }
+        if (/^(ストップ|ていし|停止|ちゅうし|中止|やめる|おわり|終わり)$/.test(s)) {
+          return "stop";
+        }
+
+        if (step.type === "item") {
+          const noWords = ["まだ", "あとで", "後で", "いいえ", "いえ", "はいってない", "入ってない", "いれてない", "入れてない", "わすれ", "忘れ", "ない", "無い", "なし", "だめ", "ダメ", "むり", "無理", "いや", "ううん"];
+          const yesWords = ["はい", "入った", "はいった", "入れた", "いれた", "ある", "ok", "おっけ", "オッケ", "うん", "そう", "やった", "できた", "だいじょうぶ", "大丈夫", "もってる", "持ってる", "もった", "持った", "かんりょう", "完了", "クリア", "よし", "バッチリ", "いいよ"];
+          if (noWords.some((w) => s.includes(normalizeJa(w)))) return "no";
+          if (yesWords.some((w) => s.includes(normalizeJa(w)))) return "yes";
+        } else {
+          // Check unambiguous multi-word phrases first so "足りない" isn't caught by "ない"
+          const isStockQuestion = step.group && step.group.startsWith("stock_");
+          if (isStockQuestion) {
+            const stockYesFirst = ["たりない", "足りない", "なくなってる", "なくなった", "なくなる", "きれた", "切れた", "すくない", "少ない", "補充する", "ほじゅうする", "いれる", "入れる", "ひつよう", "必要"];
+            const stockNoFirst = ["足りてる", "たりてる", "まだある", "あるよ", "だいじょうぶ", "大丈夫", "ふよう", "不要", "いらない", "いいえ", "いえ", "ううん", "いや", "結構", "けっこう", "なし", "必要ない", "ひつようない", "ほじゅういらない", "補充いらない", "ほじゅうふよう", "補充不要"];
+            if (stockNoFirst.some((w) => s.includes(normalizeJa(w)))) return "no";
+            if (stockYesFirst.some((w) => s.includes(normalizeJa(w)))) return "yes";
+            if (["ない", "無い", "なし"].some((w) => s === normalizeJa(w))) return "no";
+            if (["はい", "うん", "そう", "いる", "ok", "おっけ", "オッケ", "お願い", "おねがい", "あり"].some((w) => s.includes(normalizeJa(w)))) return "yes";
+          } else {
+            const noFirst = ["持って帰ってない", "もってかえってない", "持って帰ってきてない", "もってかえってきてない", "いいえ", "いえ", "ちがう", "違う", "いらない", "ふよう", "不要", "ううん", "いや", "ない", "無い", "なし"];
+            const yesFirst = ["持って帰った", "もってかえった", "持って帰ってる", "もってかえってる", "持って帰ってきてる", "もってかえってきてる", "げつよう", "月曜", "しゅうはじめ", "週初め", "はい", "うん", "そう", "ある", "あり", "ok", "おっけ", "オッケ", "お願い", "おねがい"];
+            if (noFirst.some((w) => s.includes(normalizeJa(w)))) return "no";
+            if (yesFirst.some((w) => s.includes(normalizeJa(w)))) return "yes";
+          }
+        }
+        return null;
+      }
+
+      function startListening(step, token) {
+        if (!micToggleStart.checked || !SpeechRec) {
+          setStatus("idle", "ボタンで選んでね");
+          return;
+        }
+        if (token !== runToken) return;
+
+        stopRecognition();
+        if (beepCueCheck.checked) playTone([760], 0.05);
+
+        try {
+          recognition = new SpeechRec();
+        } catch (err) {
+          setStatus("error", "マイクを起動できなかったよ（ボタンで進めてね）");
+          addLog(`マイク生成エラー: ${err.message}`);
+          return;
+        }
+
+        recognition.lang = "ja-JP";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+        recognition.continuous = false;
+
+        let gotResult = false;
+        isListening = true;
+        setStatus("listening", "聞いてるよ… 声で返事してね");
+
+        recognition.onresult = (event) => {
+          if (token !== runToken) return;
+          gotResult = true;
+          const res = event.results[0];
+          const alts = [];
+          for (let i = 0; i < res.length; i++) {
+            alts.push(res[i].transcript);
+          }
+          const primary = alts[0] || "";
+          heardText.textContent = `聞き取り：「${primary}」`;
+          addLog(`聞き取り: ${alts.join(" / ")}`);
+
+          let intent = null;
+          for (const t of alts) {
+            intent = classifyUtterance(t, step);
+            if (intent) break;
+          }
+
+          stopRecognition();
+
+          if (intent === "yes") {
+            handleAnswer(true);
+          } else if (intent === "no") {
+            handleAnswer(false);
+          } else if (intent === "repeat") {
+            presentCurrentStep();
+          } else if (intent === "back") {
+            goBack();
+          } else if (intent === "stop") {
+            resetToStart();
+          } else {
+            // Unrecognized phrase: retry politely once, then keep buttons ready
+            retryListenCount++;
+            if (retryListenCount <= 2) {
+              const guide = step.type === "item"
+                ? "もう一回、入ったか、まだか教えてね。"
+                : "もう一回、はいか、いいえで教えてね。";
+              speak(guide, token, () => {
+                listenTimer = setTimeout(() => startListening(step, token), 250);
+              });
+            } else {
+              setStatus("idle", "聞き取れなかったよ。ボタンで選んでね");
+            }
+          }
+        };
+
+        recognition.onerror = (event) => {
+          if (token !== runToken) return;
+          const err = event.error || "unknown";
+          addLog(`マイクエラー: ${err}`);
+          isListening = false;
+          if (err === "not-allowed" || err === "service-not-allowed") {
+            micToggleStart.checked = false;
+            savePrefs();
+            setStatus("error", "マイクが許可されていないよ。ボタンで進めてね");
+          } else if (err === "no-speech" && retryListenCount < 2) {
+            retryListenCount++;
+            listenTimer = setTimeout(() => startListening(step, token), 350);
+          } else if (err === "aborted") {
+            // Ignore deliberate abort
+          } else {
+            setStatus("idle", "マイク待機が止まったよ。「もう1回聞く」かボタンを使ってね");
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          if (token !== runToken) return;
+          if (!gotResult && statusBar.classList.contains("listening")) {
+            if (retryListenCount < 1) {
+              retryListenCount++;
+              listenTimer = setTimeout(() => startListening(step, token), 350);
+            } else {
+              setStatus("idle", "マイクが切れたよ。ボタンで選ぶか「もう1回聞く」を押してね");
+            }
+          }
+          renderDiag();
+        };
+
+        try {
+          recognition.start();
+          renderDiag();
+        } catch (err) {
+          isListening = false;
+          setStatus("idle", "マイクを開始できなかったよ。ボタンで進めてね");
+          addLog(`マイクstart例外: ${err.message}`);
+        }
+      }
+
+      // ---------- Flow Control ----------
+      function getVisibleTotal() {
+        return activeFlow.filter((st) => !st.requires || branchAnswers[st.requires] !== false).length;
+      }
+
+      function getVisibleIndex() {
+        let count = 0;
+        for (let i = 0; i <= cursor && i < activeFlow.length; i++) {
+          const st = activeFlow[i];
+          if (!st.requires || branchAnswers[st.requires] !== false) count++;
+        }
+        return count;
+      }
+
+      function countPending() {
+        return FLOW.filter((st) => st.type === "item" && itemResults[st.id] === "pending").length;
+      }
+
+      function showView(view) {
+        startView.classList.add("hidden");
+        checkView.classList.add("hidden");
+        resultView.classList.add("hidden");
+        view.classList.remove("hidden");
+      }
+
+      function advanceToNextValid(startIdx) {
+        let idx = startIdx;
+        while (idx < activeFlow.length) {
+          const st = activeFlow[idx];
+          if (st.requires && branchAnswers[st.requires] !== true) {
+            itemResults[st.id] = "skipped";
+            idx++;
+            continue;
+          }
+          return idx;
+        }
+        return activeFlow.length;
+      }
+
+      function startCheck(retryOnly = false) {
+        runToken++;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(true);
+        requestWakeLock();
+
+        isRetryMode = retryOnly;
+        historyStack = [];
+        heardText.textContent = "";
+
+        if (retryOnly) {
+          activeFlow = FLOW.filter((st) => st.type === "item" && itemResults[st.id] === "pending");
+          if (!activeFlow.length) {
+            showResult();
+            return;
+          }
+        } else {
+          activeFlow = [...FLOW];
+          branchAnswers = {};
+          itemResults = {};
+        }
+
+        cursor = 0;
+        showView(checkView);
+        presentCurrentStep();
+      }
+
+      function presentCurrentStep() {
+        if (cursor >= activeFlow.length) {
+          showResult();
+          return;
+        }
+
+        const token = ++runToken;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(false);
+        retryListenCount = 0;
+
+        const step = activeFlow[cursor];
+        const total = Math.max(1, getVisibleTotal());
+        const current = getVisibleIndex();
+        const pct = Math.min(100, Math.round(((current - 1) / total) * 100));
+
+        progressLabel.textContent = isRetryMode
+          ? `再チェック ${cursor + 1} / ${activeFlow.length}`
+          : `確認 ${current} / ${total}`;
+        pendingCountLabel.textContent = `まだ: ${countPending()}個`;
+        progressFill.style.width = `${pct}%`;
+
+        stepBadge.textContent = isRetryMode ? "再チェック" : step.category;
+        stepBadge.className = "step-badge";
+        if (isRetryMode) stepBadge.classList.add("retry");
+        else if (step.type === "branch") stepBadge.classList.add("branch");
+
+        itemName.textContent = step.name;
+        if (step.qty) {
+          itemQty.textContent = step.qty;
+          itemQty.classList.remove("hidden");
+        } else {
+          itemQty.classList.add("hidden");
+        }
+        promptText.textContent = step.prompt;
+        heardText.textContent = "";
+
+        if (step.type === "item") {
+          yesBtn.className = "btn btn-primary";
+          noBtn.className = "btn btn-warn";
+          yesLabel.textContent = "入った！";
+          noLabel.textContent = "まだ";
+          yesHint.textContent = "声:「はい」「入った」";
+          noHint.textContent = "声:「まだ」「あとで」";
+        } else {
+          yesBtn.className = "btn btn-info";
+          noBtn.className = "btn btn-soft";
+          yesLabel.textContent = "はい";
+          noLabel.textContent = "いいえ";
+          yesHint.textContent = "声:「はい」「いる」";
+          noHint.textContent = "声:「いいえ」「不要」";
+        }
+
+        backBtn.disabled = historyStack.length === 0;
+        backBtn.style.opacity = historyStack.length === 0 ? "0.45" : "1";
+
+        speak(step.speak, token, () => {
+          listenTimer = setTimeout(() => startListening(step, token), 260);
+        });
+      }
+
+      function handleAnswer(isYes) {
+        const step = activeFlow[cursor];
+        if (!step) return;
+
+        runToken++;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(false);
+
+        historyStack.push({
+          cursor,
+          stepId: step.id,
+          type: step.type,
+          group: step.group || null,
+          prevBranch: step.group ? branchAnswers[step.group] : undefined,
+          prevItem: itemResults[step.id]
+        });
+
+        if (step.type === "branch") {
+          branchAnswers[step.group] = isYes;
+          cursor = advanceToNextValid(cursor + 1);
+        } else {
+          itemResults[step.id] = isYes ? "done" : "pending";
+          cursor = advanceToNextValid(cursor + 1);
+        }
+
+        if (cursor >= activeFlow.length) {
+          showResult();
+        } else {
+          presentCurrentStep();
+        }
+      }
+
+      function goBack() {
+        if (!historyStack.length) return;
+        runToken++;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(false);
+
+        const prev = historyStack.pop();
+        if (prev.type === "branch" && prev.group) {
+          if (prev.prevBranch === undefined) delete branchAnswers[prev.group];
+          else branchAnswers[prev.group] = prev.prevBranch;
+          // Clear skipped state for dependent items
+          FLOW.forEach((st) => {
+            if (st.requires === prev.group) delete itemResults[st.id];
+          });
+        } else {
+          if (prev.prevItem === undefined) delete itemResults[prev.stepId];
+          else itemResults[prev.stepId] = prev.prevItem;
+        }
+
+        cursor = prev.cursor;
+        presentCurrentStep();
+      }
+
+      function showResult() {
+        const token = ++runToken;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(false);
+        releaseWakeLock();
+
+        showView(resultView);
+        progressFill.style.width = "100%";
+
+        const pendingItems = FLOW.filter((st) => st.type === "item" && itemResults[st.id] === "pending");
+        const doneItems = FLOW.filter((st) => st.type === "item" && itemResults[st.id] === "done");
+        const skippedItems = FLOW.filter((st) => st.type === "item" && itemResults[st.id] === "skipped");
+
+        resultList.innerHTML = "";
+
+        const appendRow = (st, cls, label) => {
+          const li = document.createElement("li");
+          li.className = `result-item ${cls}`;
+          const nameTxt = st.qty ? `${st.name}（${st.qty}）` : st.name;
+          li.innerHTML = `<span>${nameTxt}</span><span>${label}</span>`;
+          resultList.appendChild(li);
+        };
+
+        pendingItems.forEach((st) => appendRow(st, "pending", "まだ"));
+        doneItems.forEach((st) => appendRow(st, "done", "OK"));
+        skippedItems.forEach((st) => appendRow(st, "skipped", "今日は不要"));
+
+        if (pendingItems.length > 0) {
+          resultEmoji.textContent = "📝";
+          resultTitle.textContent = `まだ ${pendingItems.length}個 あるよ`;
+          resultSub.textContent = "入れたら「まだのものだけ再チェック」で確認しよう！";
+          retryPendingBtn.classList.remove("hidden");
+          const names = pendingItems.map((st) => st.qty ? `${st.name}${st.qty}` : st.name).join("と、");
+          speak(`確認おつかれさま。まだ入れていないのは、${names}だよ。準備できたら再チェックしてね。`, token, null);
+        } else {
+          resultEmoji.textContent = "🎉";
+          resultTitle.textContent = "準備バッチリ！";
+          resultSub.textContent = "全部そろったね。気をつけていってらっしゃい！";
+          retryPendingBtn.classList.add("hidden");
+          playTone([523, 659, 784], 0.08);
+          speak("準備バッチリ！全部そろったね。気をつけていってらっしゃい！", token, null);
+        }
+      }
+
+      function resetToStart() {
+        runToken++;
+        clearTimers();
+        stopRecognition();
+        cancelSpeech(true);
+        releaseWakeLock();
+        showView(startView);
+      }
+
+      // ---------- Events ----------
+      startBtn.addEventListener("click", () => {
+        playTone([660], 0.05);
+        startCheck(false);
+      });
+      yesBtn.addEventListener("click", () => handleAnswer(true));
+      noBtn.addEventListener("click", () => handleAnswer(false));
+      repeatBtn.addEventListener("click", () => presentCurrentStep());
+      backBtn.addEventListener("click", () => goBack());
+      stopBtn.addEventListener("click", () => resetToStart());
+      retryPendingBtn.addEventListener("click", () => startCheck(true));
+      restartBtn.addEventListener("click", () => startCheck(false));
+
+      micToggleStart.addEventListener("change", savePrefs);
+      skipCancelCheck.addEventListener("change", () => { savePrefs(); renderDiag(); });
+      beepCueCheck.addEventListener("change", savePrefs);
+      voiceSelect.addEventListener("change", () => { savePrefs(); renderDiag(); });
+      rateRange.addEventListener("input", () => {
+        rateValue.textContent = `${Number(rateRange.value).toFixed(2)}x`;
+        savePrefs();
+        renderDiag();
+      });
+
+      testVoiceBtn.addEventListener("click", () => {
+        const token = ++runToken;
+        speak("コップ、入った？ テスト音声だよ。", token, null);
+      });
+
+      testBeepBtn.addEventListener("click", () => {
+        playTone([660, 880], 0.09);
+        addLog("効果音テスト再生");
+      });
+
+      copyLogBtn.addEventListener("click", async () => {
+        const text = `【ちー 保育園チェック 診断ログ】\n${buildDiagText()}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyLogBtn.textContent = "✅ コピーしたよ！";
+        } catch (_) {
+          copyLogBtn.textContent = "コピー失敗（画面から選択してね）";
+        }
+        setTimeout(() => { copyLogBtn.textContent = "📋 診断ログをコピー"; }, 1800);
+      });
+
+      // ---------- Init ----------
+      updateDayBadge();
+      loadPrefs();
+      rateValue.textContent = `${Number(rateRange.value).toFixed(2)}x`;
+      refreshVoices();
+      if (synth && "onvoiceschanged" in synth) {
+        synth.onvoiceschanged = refreshVoices;
+      }
+      renderDiag();
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !checkView.classList.contains("hidden")) {
+          requestWakeLock();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
